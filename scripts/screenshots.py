@@ -1,7 +1,7 @@
 """Take README screenshots of the locally running dashboard (dev helper, not part of the pipeline).
 
-    streamlit run app/streamlit_app.py      # in one terminal
-    pip install playwright && python scripts/screenshots.py
+streamlit run app/streamlit_app.py      # in one terminal
+pip install playwright && python scripts/screenshots.py
 """
 
 from pathlib import Path

@@ -1,0 +1,62 @@
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "15 1 * * *" # 01:15 UTC every day (09:15 Singapore time)
+  workflow_dispatch: # manual "Run workflow" button
+
+permissions:
+  contents: write # needed to push the data commit
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install
+        run: pip install -r requirements-pipeline.txt
+
+      - name: Ingest (Binance public market data)
+        run: python -m ingest.run
+
+      - name: dbt build (run + test)
+        working-directory: transform
+        run: dbt build --profiles-dir .
+
+      - name: dbt source freshness
+        working-directory: transform
+        run: dbt source freshness --profiles-dir .
+
+      - name: Export marts
+        run: python transform/export_marts.py
+
+      - name: Commit and push data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit"
+            exit 0
+          fi
+          git commit -m "data: daily refresh $(date -u +%F)"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            echo "push attempt ${attempt} failed; retrying"
+            sleep 10
+          done
+          exit 1
