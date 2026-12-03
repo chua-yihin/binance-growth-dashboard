@@ -1,0 +1,5 @@
+[
+ {"symbol": "BTCUSDT", "priceChange": "-2915.55", "priceChangePercent": "-4.864", "lastPrice": "57027.30", "volume": "27801.16", "quoteVolume": "1635282555.78", "openTime": 1796192531010, "closeTime": 1796278931010, "count": 5535800},
+ {"symbol": "ETHUSDT", "priceChange": "10.0", "priceChangePercent": "0.512", "lastPrice": "1963.10", "volume": "400000.5", "quoteVolume": "785000000.25", "openTime": 1796192531010, "closeTime": 1796278931010, "count": 2100000},
+ {"symbol": "ETHBTC", "priceChange": "0.0001", "priceChangePercent": "0.300", "lastPrice": "0.0344", "volume": "9000.0", "quoteVolume": "310.0", "openTime": 1796192531010, "closeTime": 1796278931010, "count": 50000}
+]
