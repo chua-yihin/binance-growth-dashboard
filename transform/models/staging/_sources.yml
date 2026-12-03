@@ -1,0 +1,28 @@
+version: 2
+
+# Raw Parquet written by ingest/run.py. Paths are relative to transform/ (run dbt from there).
+sources:
+  - name: raw
+    description: Daily raw pulls from data-api.binance.vision (klines may come from data.binance.vision zips).
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 36, period: hour}
+    loaded_at_field: fetched_at
+    tables:
+      - name: exchange_info
+        description: Every symbol and its trading status, one snapshot per day.
+        meta:
+          external_location: "read_parquet('../data/raw/exchange_info/*/*.parquet', hive_partitioning = true, union_by_name = true)"
+      - name: ticker_24hr
+        description: Rolling 24h stats per USDT pair at fetch time (about 01:15 UTC).
+        meta:
+          external_location: "read_parquet('../data/raw/ticker_24hr/*/*.parquet', hive_partitioning = true, union_by_name = true)"
+      - name: klines
+        description: Daily (UTC) candles. One file per run plus a one-off backfill file.
+        meta:
+          external_location: "read_parquet('../data/raw/klines/*/*.parquet', hive_partitioning = true, union_by_name = true, filename = true)"
+      - name: ingest_runs
+        description: Which source served each endpoint on each run.
+        freshness: null
+        meta:
+          external_location: "read_parquet('../data/raw/ingest_runs/*/*.parquet', hive_partitioning = true, union_by_name = true)"

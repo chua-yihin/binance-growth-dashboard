@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: mart_market_daily
+    description: Total USDT quote volume per UTC day with 7d and 30d moving averages.
+    columns:
+      - name: date
+        tests: [unique, not_null]
+      - name: total_quote_volume
+        tests: [not_null]
+      - name: coverage
+        tests:
+          - accepted_values:
+              arguments:
+                values: [all_usdt_pairs, top50_backfill]
+
+  - name: mart_top_movers_daily
+    description: Top 10 USDT pairs per snapshot by volume, % gain and % loss.
+    columns:
+      - name: mover_id
+        tests: [unique, not_null]
+      - name: snapshot_date
+        tests: [not_null]
+      - name: symbol
+        tests: [not_null]
+      - name: ranking
+        tests:
+          - accepted_values:
+              arguments:
+                values: [volume, gainers, losers]
+
+  - name: mart_concentration_daily
+    description: Share of daily USDT volume from the 5 biggest pairs.
+    columns:
+      - name: date
+        tests: [unique, not_null]
+      - name: top5_share
+        tests: [not_null]
+
+  - name: mart_new_listings
+    description: Symbols that appeared as TRADING and were not in the previous snapshot.
+    columns:
+      - name: symbol
+        tests: [unique, not_null]
+      - name: listing_date
+        tests: [not_null]
+
+  - name: mart_delistings
+    description: Symbols that disappeared from exchangeInfo or moved from TRADING to BREAK.
+    columns:
+      - name: delisting_id
+        tests: [unique, not_null]
+      - name: new_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [REMOVED, BREAK]
+
+  - name: mart_listing_cohort_daily
+    description: Daily volume of each new USDT listing over its first 30 trading days.
+    columns:
+      - name: cohort_day_id
+        tests: [unique, not_null]
+      - name: detection_method
+        tests:
+          - accepted_values:
+              arguments:
+                values: [snapshot_diff, first_candle_backfill]
+
+  - name: mart_listing_cohorts
+    description: First-7-day and first-30-day volume per new USDT listing.
+    columns:
+      - name: symbol
+        tests: [unique, not_null]
+      - name: listing_date
+        tests: [not_null]
+      - name: current_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [TRADING, BREAK, HALT, END_OF_DAY, PRE_TRADING, POST_TRADING, AUCTION_MATCH, REMOVED]
+
+  - name: mart_price_history
+    description: Daily close and volume for BTC, ETH, BNB, SOL and every detected new listing.
+    columns:
+      - name: price_id
+        tests: [unique, not_null]
+      - name: close_price
+        tests: [not_null]
+
+  - name: mart_pipeline_status
+    description: One-row summary of the latest build.
+    columns:
+      - name: latest_snapshot_date
+        tests: [not_null]

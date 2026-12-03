@@ -1,0 +1,10 @@
+# The DuckDB file is rebuilt from data/raw on every run and never committed.
+binance_growth:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: binance.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC

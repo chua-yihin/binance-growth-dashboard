@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_exchange_info
+    description: Every symbol's status per daily snapshot.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [snapshot_date, symbol]
+    columns:
+      - name: snapshot_date
+        tests: [not_null]
+      - name: symbol
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [TRADING, BREAK, HALT, END_OF_DAY, PRE_TRADING, POST_TRADING, AUCTION_MATCH]
+      - name: quote_asset
+        tests: [not_null]
+
+  - name: stg_ticker_24hr
+    description: Rolling 24h stats per USDT pair per snapshot.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [snapshot_date, symbol]
+    columns:
+      - name: snapshot_date
+        tests: [not_null]
+      - name: symbol
+        tests: [not_null]
+      - name: quote_volume
+        tests: [not_null]
+
+  - name: stg_klines
+    description: Closed daily UTC candles, deduplicated (latest fetch wins).
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [symbol, open_date]
+    columns:
+      - name: symbol
+        tests: [not_null]
+      - name: open_date
+        tests: [not_null]
+      - name: close_price
+        tests: [not_null]
+      - name: quote_volume
+        tests: [not_null]
+      - name: source
+        tests:
+          - accepted_values:
+              arguments:
+                values: [data-api.binance.vision, data.binance.vision]
+
+  - name: stg_ingest_runs
+    description: Which source served each endpoint on each run.
+    columns:
+      - name: run_date
+        tests: [not_null]
